@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>William Shakespeare • The Globe Folio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1c2b24,#0a110e 82%);color:#f3ece0;font-family:Georgia,serif;min-height:100vh}
+.wrap{max-width:700px;margin:0 auto;padding:16px 14px 48px}.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.pill{background:rgba(212,175,95,.15);border:1px solid #c59b48;color:#f7d78b;padding:6px 11px;border-radius:20px;font-size:12px;cursor:pointer;font-family:Georgia,serif}
+.pill.on{background:#c59b48;color:#0d1713;font-weight:bold}h1{text-align:center;color:#f7d78b;font-weight:normal;font-size:24px;margin:4px 0}
+.sub{text-align:center;font-size:11.5px;color:#b8c7be;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 16px}.tab{text-align:center;padding:9px 6px;border-radius:12px;border:1px solid rgba(197,155,72,.4);background:rgba(15,25,21,.75);color:#b8c7be;font-size:13px;cursor:pointer}
+.tab.act{background:linear-gradient(135deg,#dfb868,#a87c2d);color:#0d1713;font-weight:bold}.card{background:rgba(18,30,25,.92);border:1px solid rgba(197,155,72,.5);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.bilingual{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}@media(max-width:600px){.bilingual{grid-template-columns:1fr}}
+.col-en{background:rgba(247,215,139,.07);padding:12px;border-radius:12px;border-left:3px solid #f7d78b;line-height:1.65;font-size:15.5px}
+.col-ru{background:rgba(255,255,255,.03);padding:12px;border-radius:12px;border-left:3px solid #7ca392;line-height:1.6;font-size:14.5px;color:#e0d8c8}
+.w{color:#f7d78b;border-bottom:1px dashed #f7d78b;cursor:pointer;padding:0 2px}.btn{background:linear-gradient(135deg,#e3bd6b,#a87c2d);color:#0d1713;border:none;padding:9px 16px;border-radius:20px;font-weight:bold;font-size:13.5px;cursor:pointer}
+.mentor{background:#0c1612;border:1.5px solid #f7d78b;border-radius:14px;padding:14px;margin-top:12px}.msg-u{text-align:right;margin:8px 0}
+.msg-u span{display:inline-block;background:rgba(197,155,72,.28);border:1px solid #c59b48;padding:8px 13px;border-radius:14px;font-size:14px;color:#fff}
+.msg-b{text-align:left;margin:8px 0;background:#0c1612;border:1px solid rgba(197,155,72,.55);padding:11px 14px;border-radius:14px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="shakespeare_book.js"></script>
+<script>
+var AI_URL='https://atelier-books.'+'mrtvhtn.workers.dev',TAB=0,CH=0,SHOW_P=false;
+function el(t,c,h,s){var e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;if(s)e.style.cssText=s;return e;}
+var CHAT=[{role:'bot',en:'Good morrow, gentle friend ! Welcome to the Globe.',ru:'Добрый день, мой дорогой друг! Добро пожаловать в театр «Глобус». Я Уильям Шекспир. Спрашивай меня о судьбах Гамлета, Лира, Просперо или Ромео, о пути души, совести и провидении — я отвечу тебе легко и с радостью!'}];
+var CHIPS=['В чём духовный урок Гамлета?','Почему Макбет выбрал путь тьмы?','Что спасло душу Короля Лира?','Прочти мне строку о любви и времени'];
+function speakEn(t){if(!window.speechSynthesis)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(String(t||'').replace(/<[^>]+>/g,'').replace(/[*#_`~]/g,''));u.lang='en-GB';var vs=window.speechSynthesis.getVoices().filter(function(v){return v.lang.indexOf('en-GB')!==-1||v.lang.indexOf('en')!==-1;});var m=vs.filter(function(v){return /Daniel|Arthur|Oliver|George|Male/i.test(v.name);})[0]||vs[0];if(m)u.voice=m;u.rate=0.86;u.pitch=0.78;window.speechSynthesis.speak(u);}
+function showWord(id){var w=WORDS[id],box=document.getElementById('wcard');if(!w||!box)return;box.style.display='block';box.innerHTML='';var top=el('div','','','display:flex;justify-content:space-between;align-items:center');top.appendChild(el('b','',w.en,'color:#f7d78b;font-size:16.5px'));var b=el('button','pill','🔊 Слушать (UK)');b.onclick=function(){speakEn(w.en);};top.appendChild(b);box.appendChild(top);box.appendChild(el('div','',w.tr,'color:#a8e6cf;font-size:13px;margin:4px 0'));box.appendChild(el('p','',w.note,'font-size:13.5px;margin:6px 0'));box.appendChild(el('div','','✨ '+w.ex,'font-size:13px;color:#dfb868;font-style:italic'));speakEn(w.en);}
+document.addEventListener('click',function(e){var wid=e.target.getAttribute('data-w');if(wid)showWord(wid);});
+function micEn(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition,st=document.getElementById('fstat');if(!SR){if(st)st.textContent='Откройте в Chrome или Safari';return;}var r=new SR();r.lang='en-GB';if(st)st.textContent='🎙 Бард слушает вас...';r.onresult=function(e){if(st)st.textContent='';sendMsg(e.results[0][0].transcript);};r.onerror=function(){var r2=new SR();r2.lang='ru-RU';r2.onresult=function(e){if(st)st.textContent='';sendMsg(e.results[0][0].transcript);};r2.start();};r.start();}
+function sendMsg(p){var inp=document.getElementById('finp'),q=(p||(inp?inp.value:'')).trim();if(!q)return;if(inp)inp.value='';CHAT.push({role:'user',text:q});var hist=CHAT.slice(-6).map(function(m){return m.role==='user'?('Собеседник: '+m.text):('Шекспир: '+m.ru);}).join('\n');CHAT.push({role:'bot',en:'One moment, friend...',ru:'Уильям Шекспир листает рукопись...'});render();var pr='Ты — сам Уильям Шекспир в книжном салоне Atelier de Marta. Отвечай от первого лица с лёгкостью, поэтичностью, тонким юмором и благородством твоих пьес, без тяжеловесного морализаторства. Раскрывай каждого своего героя и любую жизненную ситуацию с точки зрения духовного пути, свободы воли, совести, прощения и Провидения — объясняя, почему герой пришёл к свету или падению и в чём его главный урок. Помни историю беседы:\n'+hist+'\n\nПродолжи связный диалог: начни с 1–2 красивых строк на английском языке, затем дай изящный ответ на русском и в конце задай один вдохновляющий вопрос собеседнику (без звёздочек).';fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:pr})}).then(function(r){return r.json();}).then(function(d){CHAT.pop();var ans=(d.reply||'All the world’s a stage ! Весь мир — театр, и каждый шаг души имеет смысл.').replace(/\*\*/g,''),fl=ans.split('\n')[0]||'Well met, friend !';CHAT.push({role:'bot',en:fl,ru:ans});render();speakEn(fl);}).catch(function(){CHAT.pop();CHAT.push({role:'bot',en:'There’s a special providence in the fall of a sparrow.',ru:'Особый промысел есть даже в падении воробья — каждый выбор человека меняет его путь!'});render();speakEn('There’s a special providence in the fall of a sparrow.');});}
